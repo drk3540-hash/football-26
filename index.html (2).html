@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#00e676" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Dynasty 26" />
+  <title>FOOTBALL DYNASTY 26 — Mobil & Web Menajerlik</title>
+  <style>
+    :root {
+      --bg-dark: #0a0d0f;
+      --bg-panel: #111619;
+      --bg-card: #171e22;
+      --bg-hover: #1e282e;
+      --border: #263238;
+      --accent: #00e676;
+      --accent-dim: #00b85f;
+      --accent-bg: rgba(0, 230, 118, 0.12);
+      --text: #eef2f5;
+      --text-muted: #8fa0aa;
+      --danger: #ff5252;
+      --warning: #ffd740;
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: var(--font);
+      background: var(--bg-dark);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding-top: var(--safe-top);
+    }
+
+    button, input, select { font-family: inherit; color: inherit; }
+
+    button {
+      cursor: pointer;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:hover { background: var(--bg-hover); border-color: var(--accent-dim); }
+    button.primary { background: var(--accent); color: #06140c; border-color: var(--accent); }
+    button.primary:hover { background: var(--accent-dim); }
+    button.danger {
+      background: rgba(255, 82, 82, 0.15);
+      color: var(--danger);
+      border-color: rgba(255, 82, 82, 0.4);
+    }
+    button.small { min-height: 36px; padding: 6px 10px; font-size: 12px; }
+
+    input, select {
+      background: var(--bg-dark);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .app-shell { display: grid; grid-template-columns: 245px 1fr; min-height: 100dvh; }
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      overflow-y: auto;
+    }
+    .brand { padding: 6px 8px 14px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+    .brand h1 { font-size: 16px; letter-spacing: 0.6px; color: var(--accent); font-weight: 800; }
+    .brand span { font-size: 11px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-btn:hover { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+    .nav-btn.active { background: var(--accent-bg); color: var(--accent); border-color: rgba(0, 230, 118, 0.3); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .bottom-nav { display: none; }
+
+    .main { padding: 18px 22px 32px; max-width: 1360px; width: 100%; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+    }
+    .club-header { display: flex; align-items: center; gap: 10px; }
+    .club-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+      color: #fff;
+      border: 2px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+    .topbar-metrics { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+    .metric { display: flex; flex-direction: column; }
+    .metric small { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+    .metric strong { font-size: 14px; color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+    .card h2, .card h3 {
+      font-size: 15px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .portrait {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      background: #1f2b31;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--accent);
+      overflow: hidden;
+    }
+    .portrait.lg { width: 60px; height: 60px; font-size: 17px; }
+    .portrait.sm { width: 34px; height: 34px; font-size: 11px; }
+    .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { color: var(--text-muted); font-size: 11px; text-transform: uppercase; font-weight: 700; }
+    tr.highlight td { background: var(--accent-bg); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .badge.green { background: var(--accent-bg); color: var(--accent); border-color: rgba(0,230,118,0.3); }
+    .badge.yellow { background: rgba(255,215,64,0.15); color: var(--warning); border-color: rgba(255,215,64,0.3); }
+
+    .ovr {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 24px;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: 12px;
+      background: #1d3528;
+      color: var(--accent);
+      border: 1px solid rgba(0,230,118,0.35);
+    }
+    .ovr.mid { background: #2c2a1b; color: var(--warning); border-color: rgba(255,215,64,0.35); }
+    .ovr.low { background: #2a2022; color: #ff8a80; border-color: rgba(255,82,82,0.35); }
+
+    .setup-wrap { max-width: 1120px; margin: 0 auto; padding: 16px 14px 36px; }
+    .setup-hero {
+      background: linear-gradient(135deg, #0f1b16 0%, #111619 60%, #0d1d17 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .setup-hero h1 { font-size: 22px; color: var(--accent); font-weight: 900; }
+    .setup-hero p { color: var(--text-muted); margin-top: 6px; font-size: 13px; }
+
+    .selectable-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 56px;
+    }
+    .selectable-card.selected { border-color: var(--accent); background: var(--accent-bg); }
+
+    .match-scorebox {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      background: #0d1316;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .match-scorebox .score { font-size: 32px; font-weight: 900; color: var(--accent); flex-shrink: 0; }
+    .commentary { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+    .event-row {
+      padding: 8px 10px;
+      background: var(--bg-card);
+      border-left: 3px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      display: flex;
+      gap: 10px;
+    }
+    .event-row.goal { border-left-color: var(--accent); background: rgba(0,230,118,0.08); }
+    .event-row.card { border-left-color: var(--warning); }
+    .event-min { font-weight: 800; color: var(--accent); min-width: 32px; }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .filters > * { flex: 1 1 160px; }
+    .progress-bar { height: 8px; background: var(--bg-dark); border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar > div { height: 100%; background: var(--accent); }
+
+    .toast {
+      position: fixed;
+      bottom: calc(74px + var(--safe-bottom));
+      left: 14px;
+      right: 14px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: #14221b;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      z-index: 9999;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.55);
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--text-muted); font-size: 12px; }
+    .flex-row { display: flex; align-items: center; gap: 8px; }
+    .space-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 12px 12px calc(86px + var(--safe-bottom)); }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+
+      .bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: rgba(17, 22, 25, 0.96);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        padding: 4px 6px calc(4px + var(--safe-bottom));
+        z-index: 900;
+        gap: 2px;
+      }
+      .bottom-nav button {
+        min-height: 48px;
+        padding: 4px 2px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+      .bottom-nav button.active {
+        background: var(--accent-bg);
+        color: var(--accent);
+      }
+      .bottom-nav span.ico { font-size: 16px; line-height: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+  (() => {
+    // Register minimal PWA manifest & service worker when served over http(s)
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      const manifest = {
+        name: "FOOTBALL DYNASTY 26",
+        short_name: "Dynasty 26",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0a0d0f",
+        theme_color: "#00e676",
+        icons: []
+      };
+      const mBlob = new Blob([JSON.stringify(manifest)], { type: "application/json" });
+      const mLink = document.createElement("link");
+      mLink.rel = "manifest";
+      mLink.href = URL.createObjectURL(mBlob);
+      document.head.appendChild(mLink);
+
+      const swCode = `
+        const CACHE = "fd26-cache-v1";
+        self.addEventListener("install", e => {
+          e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./"]).catch(() => {})));
+          self.skipWaiting();
+        });
+        self.addEventListener("fetch", e => {
+          if (e.request.method !== "GET") return;
+          e.respondWith(
+            caches.match(e.request).then(cached => cached || fetch(e.request).then(res => {
+              const copy = res.clone();
+              caches.open(CACHE).then(c => c.put(e.request, copy)).catch(() => {});
+              return res;
+            }).catch(() => cached))
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+    }
+
+    const STORAGE_KEY = "football_dynasty_26_saves_v2";
+    const PORTRAIT_CACHE_KEY = "football_dynasty_26_portraits_v1";
+    const DATA_UPDATED = "26 Aralık 2026 (2026-27 Sezonu)";
+
+    let portraitCache = {};
+    try { portraitCache = JSON.parse(localStorage.getItem(PORTRAIT_CACHE_KEY) || "{}"); } catch {}
+
+    function savePortraitCache() {
+      try { localStorage.setItem(PORTRAIT_CACHE_KEY, JSON.stringify(portraitCache)); } catch {}
+    }
+
+    function initials(name) {
+      const parts = (name || "?").trim().split(/\s+/);
+      return ((parts[0]?.[0] || "") + (parts[parts.length - 1]?.[0] || "")).toUpperCase();
+    }
+
+    function formatMoney(m) {
+      if (m >= 1000) return "€" + (m / 1000).toFixed(2) + "B";
+      return "€" + Number(m).toFixed(1) + "M";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.classList.add("hidden"), 3000);
+    }
+
+    const pendingPortraits = new Set();
+    async function fetchRealPortrait(personName) {
+      if (!personName) return;
+      const key = personName.toLowerCase();
+      if (portraitCache[key] !== undefined) {
+        applyPortrait(portraitCache[key], personName);
+        return;
+      }
+      if (pendingPortraits.has(key)) return;
+      pendingPortraits.add(key);
+
+      const url = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(personName)}&prop=pageimages&format=json&pithumbsize=200&origin=*`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const page = Object.values(data?.query?.pages || {})[0];
+        const thumb = page?.thumbnail?.source || null;
+        portraitCache[key] = thumb;
+        savePortraitCache();
+        if (thumb) applyPortrait(thumb, personName);
+      } catch {
+        portraitCache[key] = null;
+      } finally {
+        pendingPortraits.delete(key);
+      }
+    }
+
+    function applyPortrait(src, name) {
+      if (!src) return;
+      document.querySelectorAll(`[data-portrait="${CSS.escape(name)}"]`).forEach(el => {
+        el.innerHTML = `<img src="${src}" alt="${name}" onerror="this.parentElement.textContent='${initials(name)}'" />`;
+      });
+    }
+
+    function portraitHTML(name, sizeClass = "") {
+      const key = (name || "").toLowerCase();
+      const cached = portraitCache[key];
+      if (cached) {
+        return `<div class="portrait ${sizeClass}" data-portrait="${name}"><img src="${cached}" alt="${name}" onerror="this.parentElement.textContent='${initials(name)}'" /></div>`;
+      }
+      setTimeout(() => fetchRealPortrait(name), 30);
+      return `<div class="portrait ${sizeClass}" data-portrait="${name}">${initials(name)}</div>`;
+    }
+
+    const MANAGERS = [
+      { id: "m1", name: "Arda Turan", style: "Yüksek Pres & Geçiş", tactic: "4-2-3-1", rep: 82 },
+      { id: "m2", name: "Pep Guardiola", style: "Tiki-Taka & Topa Sahip Olma", tactic: "4-3-3", rep: 98 },
+      { id: "m3", name: "Carlo Ancelotti", style: "Dengeli & Oyuncu Odaklı", tactic: "4-3-3", rep: 97 },
+      { id: "m4", name: "José Mourinho", style: "Kontra & Disiplinli Savunma", tactic: "4-2-3-1", rep: 93 },
+      { id: "m5", name: "Mikel Arteta", style: "Pozisyonel Oyun & Pres", tactic: "4-3-3", rep: 92 },
+      { id: "m6", name: "Xabi Alonso", style: "Kanat Bekli Dikey Oyun", tactic: "3-5-2", rep: 93 },
+      { id: "m7", name: "Hansi Flick", style: "Gegenpressing & Yüksek Çizgi", tactic: "4-2-3-1", rep: 92 },
+      { id: "m8", name: "Okan Buruk", style: "Ön Alan Baskısı & Hücum", tactic: "4-2-3-1", rep: 86 },
+      { id: "m9", name: "Luis Enrique", style: "Akışkan Hücum & Pres", tactic: "4-3-3", rep: 92 },
+      { id: "m10", name: "Simone Inzaghi", style: "3-5-2 Geçiş Oyunu", tactic: "3-5-2", rep: 92 },
+      { id: "m11", name: "Antonio Conte", style: "Yoğun Tempo & Kanatlar", tactic: "3-5-2", rep: 90 },
+      { id: "m12", name: "Diego Simeone", style: "Sert Savunma & Kontra", tactic: "4-4-2", rep: 92 },
+      { id: "m13", name: "Unai Emery", style: "Taktiksel Esneklik", tactic: "4-4-2", rep: 89 },
+      { id: "m14", name: "Arne Slot", style: "Dinamik Pres & Topa Sahip Olma", tactic: "4-2-3-1", rep: 91 },
+      { id: "m15", name: "Ruben Amorim", style: "3'lü Savunma & Yüksek Tempo", tactic: "3-5-2", rep: 88 },
+      { id: "m16", name: "Vincent Kompany", style: "Modern Hücum Futbolu", tactic: "4-2-3-1", rep: 86 },
+      { id: "m17", name: "Enzo Maresca", style: "İnşa Odaklı Pozisyon Oyunu", tactic: "4-2-3-1", rep: 85 },
+      { id: "m18", name: "Thiago Motta", style: "Sıkı Orta Saha Kontrolü", tactic: "4-2-3-1", rep: 84 },
+      { id: "m19", name: "Gian Piero Gasperini", style: "Adam Adama Pres & Hücum", tactic: "3-5-2", rep: 88 },
+      { id: "m20", name: "Şenol Güneş", style: "Paslı Hücum & Deneyim", tactic: "4-2-3-1", rep: 84 },
+      { id: "m21", name: "Sergen Yalçın", style: "Yaratıcı Hücum & Özgürlük", tactic: "4-2-3-1", rep: 82 },
+      { id: "m22", name: "Fatih Terim", style: "Baskılı & Agresif Hücum", tactic: "4-3-3", rep: 87 },
+      { id: "m23", name: "Abdullah Avcı", style: "Set Oyunu & Kontrol", tactic: "4-2-3-1", rep: 81 },
+      { id: "m24", name: "Thomas Reis", style: "Dinamik Geçiş & Disiplin", tactic: "4-2-3-1", rep: 80 },
+      { id: "m25", name: "Roberto De Zerbi", style: "Cesur Geriden Oyun Kurma", tactic: "4-2-3-1", rep: 86 },
+      { id: "m26", name: "Julian Nagelsmann", style: "Dikey Pres & Çok Yönlülük", tactic: "4-2-3-1", rep: 89 },
+      { id: "m27", name: "Thomas Tuchel", style: "Taktik Disiplin & Savunma", tactic: "3-5-2", rep: 90 },
+      { id: "m28", name: "Jürgen Klopp", style: "Heavy Metal Gegenpress", tactic: "4-3-3", rep: 95 },
+      { id: "m29", name: "Zinedine Zidane", style: "Dengeli & Büyük Maç Ustalığı", tactic: "4-3-3", rep: 94 },
+      { id: "m30", name: "Massimiliano Allegri", style: "Pragmatik Savunma & Sonuç", tactic: "4-4-2", rep: 87 }
+    ];
+
+    const LEAGUES = [
+      { id: "SL", name: "Türkiye Süper Lig", country: "Türkiye", color: "#c62828" },
+      { id: "PL", name: "İngiltere Premier League", country: "İngiltere", color: "#3d195b" },
+      { id: "LL", name: "İspanya La Liga", country: "İspanya", color: "#e53935" },
+      { id: "BL", name: "Almanya Bundesliga", country: "Almanya", color: "#d32f2f" },
+      { id: "SA", name: "İtalya Serie A", country: "İtalya", color: "#1565c0" },
+      { id: "L1", name: "Fransa Ligue 1", country: "Fransa", color: "#00897b" }
+    ];
+
+    let __pid = 1;
+    function P(name, pos, age, ovr, valM, wageK) {
+      return { id: "p" + (__pid++), name, pos, age, ovr, value: valM, wage: wageK, goals: 0, assists: 0 };
+    }
+
+    function createInitialClubs() {
+      __pid = 1;
+      return [
+        {
+          id: "gs", league: "SL", name: "Galatasaray", short: "GS", color: "#a90432", budget: 72, rep: 85, manager: "Okan Buruk", target: "Şampiyonluk",
+          squad: [
+            P("Uğurcan Çakır","KL",30,82,14,85), P("Günay Güvenç","KL",35,76,2,45), P("Davinson Sánchez","STP",30,83,24,110),
+            P("Abdülkerim Bardakcı","STP",32,79,8,75), P("El Chadaille Bitshiabu","STP",21,77,16,65), P("Ismail Jakobs","BEK",27,79,12,75),
+            P("Eren Elmalı","BEK",26,77,8,55), P("Lucas Torreira","OS",30,83,18,100), P("Gabriel Sara","OS",27,83,26,95),
+            P("İlkay Gündoğan","OS",36,82,6,130), P("Aleksey Batrakov","OS",21,81,25,75), P("Leroy Sané","KNT",30,84,38,160),
+            P("Rafael Leão","KNT",27,86,65,180), P("Yunus Akgün","KNT",26,80,15,65), P("Barış Alper Yılmaz","KNT",26,82,25,80),
+            P("Victor Osimhen","FV",28,88,80,210), P("Deniz Gül","FV",22,76,10,45)
+          ]
+        },
+        {
+          id: "fb", league: "SL", name: "Fenerbahçe", short: "FB", color: "#002d72", budget: 68, rep: 84, manager: "İsmail Kartal", target: "Şampiyonluk",
+          squad: [
+            P("Ederson","KL",33,86,24,150), P("Mert Günok","KL",37,77,2,55), P("Milan Škriniar","STP",31,82,16,120),
+            P("Nathan Aké","STP",31,82,18,125), P("Çağlar Söyüncü","STP",30,79,9,80), P("Jayden Oosterwolde","BEK",25,79,14,65),
+            P("Mert Müldür","BEK",27,77,7,55), P("Archie Brown","BEK",24,77,11,50), P("İsmail Yüksek","OS",27,79,13,60),
+            P("Mattéo Guendouzi","OS",27,82,26,105), P("Marco Asensio","OS",30,82,20,120), P("İrfan Can Kahveci","KNT",31,79,9,70),
+            P("Kerem Aktürkoğlu","KNT",28,82,20,95), P("Mason Greenwood","KNT",25,85,42,145), P("Romelu Lukaku","FV",33,82,14,140),
+            P("Vedat Muriqi","FV",32,79,15,85)
+          ]
+        },
+        {
+          id: "bjk", league: "SL", name: "Beşiktaş", short: "BJK", color: "#111111", budget: 44, rep: 81, manager: "Sergen Yalçın", target: "İlk 3",
+          squad: [
+            P("Alexander Nübel","KL",30,81,16,85), P("Ersin Destanoğlu","KL",25,74,3,35), P("Emmanuel Agbadou","STP",29,79,14,70),
+            P("Tiago Djaló","STP",26,78,12,65), P("Emirhan Topçu","STP",25,77,8,45), P("Felix Uduokhai","STP",29,78,8,60),
+            P("Rıdvan Yılmaz","BEK",25,77,8,50), P("Taylan Bulut","BEK",20,74,6,30), P("Orkun Kökçü","OS",26,82,28,110),
+            P("Wilfred Ndidi","OS",30,80,14,85), P("Salih Özcan","OS",28,78,9,65), P("Václav Černý","KNT",29,79,10,65),
+            P("Rafa Silva","OS",33,82,12,120), P("Milot Rashica","KNT",30,78,8,60), P("Dušan Vlahović","FV",26,84,48,150),
+            P("Mustafa Hekimoğlu","FV",19,74,7,25)
+          ]
+        },
+        {
+          id: "ts", league: "SL", name: "Trabzonspor", short: "TS", color: "#800020", budget: 30, rep: 78, manager: "Thomas Reis", target: "İlk 4",
+          squad: [
+            P("André Onana","KL",30,82,16,95), P("Stefan Savić","STP",35,77,3,65), P("Samet Akaydin","STP",32,74,2,40),
+            P("Cenk Özkacar","STP",26,75,5,45), P("Wagner Pina","BEK",24,75,6,35), P("Batista Mendy","OS",26,78,12,55),
+            P("Okay Yokuşlu","OS",32,76,4,45), P("Fabinho","OS",33,78,8,85), P("Ozan Tufan","OS",31,74,3,40),
+            P("Muhammed Cham","OS",26,77,8,45), P("Ernest Muçi","KNT",25,77,9,50), P("Aral Şimşir","KNT",23,74,5,30),
+            P("Paul Onuachu","FV",32,78,8,70)
+          ]
+        },
+        {
+          id: "mci", league: "PL", name: "Manchester City", short: "MCI", color: "#6cabdd", budget: 185, rep: 96, manager: "Pep Guardiola", target: "Şampiyonluk",
+          squad: [
+            P("Ederson","KL",33,87,26,180), P("Rúben Dias","STP",29,88,72,220), P("Joško Gvardiol","STP",24,87,80,195),
+            P("Rodri","OS",30,91,115,300), P("Phil Foden","OS",26,88,110,240), P("Jeremy Doku","KNT",24,83,55,140),
+            P("Savinho","KNT",22,82,58,110), P("Erling Haaland","FV",26,92,185,390)
+          ]
+        },
+        {
+          id: "ars", league: "PL", name: "Arsenal", short: "ARS", color: "#ef0107", budget: 145, rep: 92, manager: "Mikel Arteta", target: "Şampiyonluk Yarışı",
+          squad: [
+            P("David Raya","KL",31,85,40,140), P("William Saliba","STP",25,88,92,220), P("Gabriel Magalhães","STP",29,87,78,190),
+            P("Declan Rice","OS",27,88,115,250), P("Martin Ødegaard","OS",28,88,100,250), P("Bukayo Saka","KNT",25,89,145,280),
+            P("Gabriel Martinelli","KNT",25,84,65,180), P("Kai Havertz","FV",27,84,68,240)
+          ]
+        },
+        {
+          id: "liv", league: "PL", name: "Liverpool", short: "LIV", color: "#c8102e", budget: 140, rep: 93, manager: "Arne Slot", target: "Şampiyonluk",
+          squad: [
+            P("Alisson","KL",34,88,28,210), P("Jérémy Jacquet","STP",21,79,28,70), P("Ronald Araújo","STP",27,86,65,185),
+            P("Trent Alexander-Arnold","BEK",28,86,75,230), P("Alexis Mac Allister","OS",28,86,80,180), P("Dominik Szoboszlai","OS",26,84,68,160),
+            P("Bradley Barcola","KNT",24,84,72,150), P("Cody Gakpo","FV",27,84,62,160)
+          ]
+        },
+        {
+          id: "rma", league: "LL", name: "Real Madrid", short: "RMA", color: "#d4af37", budget: 210, rep: 98, manager: "Carlo Ancelotti", target: "Şampiyonluk & UCL",
+          squad: [
+            P("Thibaut Courtois","KL",34,89,28,260), P("Andriy Lunin","KL",27,82,24,80), P("Éder Militão","STP",28,85,58,200),
+            P("Dean Huijsen","STP",21,82,52,95), P("Marc Cucurella","BEK",28,83,42,160), P("Ibrahima Konaté","STP",27,85,58,165),
+            P("Bernardo Silva","OS",32,87,52,240), P("Jude Bellingham","OS",23,91,175,320), P("Federico Valverde","OS",28,89,125,260),
+            P("Vinícius Jr.","KNT",26,91,185,350), P("Kylian Mbappé","FV",28,92,185,420), P("Rodrygo","KNT",25,86,105,220),
+            P("Endrick","FV",20,81,52,100)
+          ]
+        },
+        {
+          id: "bar", league: "LL", name: "FC Barcelona", short: "BAR", color: "#a50044", budget: 120, rep: 95, manager: "Hansi Flick", target: "Şampiyonluk",
+          squad: [
+            P("Joan García","KL",25,83,32,85), P("Wojciech Szczęsny","KL",36,80,4,90), P("Pau Cubarsí","STP",19,84,72,95),
+            P("Jules Koundé","BEK",28,86,62,190), P("Alejandro Balde","BEK",23,83,55,120), P("Rodri","OS",30,91,115,310),
+            P("Pedri","OS",24,88,115,210), P("Gavi","OS",22,84,82,140), P("Dani Olmo","OS",28,85,62,170),
+            P("Lamine Yamal","KNT",19,90,180,220), P("Raphinha","KNT",30,86,75,190), P("Anthony Gordon","KNT",25,84,72,150)
+          ]
+        },
+        {
+          id: "fcb", league: "BL", name: "Bayern München", short: "FCB", color: "#dc052d", budget: 155, rep: 95, manager: "Vincent Kompany", target: "Şampiyonluk",
+          squad: [
+            P("Manuel Neuer","KL",40,84,5,210), P("Kim Min-jae","STP",30,84,48,180), P("Alphonso Davies","BEK",26,85,62,210),
+            P("Joshua Kimmich","OS",31,87,62,260), P("Jamal Musiala","OS",23,89,145,250), P("Michael Olise","KNT",25,85,78,180),
+            P("Luis Díaz","KNT",29,85,70,175), P("Harry Kane","FV",33,90,95,340)
+          ]
+        },
+        {
+          id: "b04", league: "BL", name: "Bayer Leverkusen", short: "B04", color: "#e32221", budget: 90, rep: 89, manager: "Xabi Alonso", target: "İlk 2",
+          squad: [
+            P("Jonathan Tah","STP",30,84,36,120), P("Edmond Tapsoba","STP",27,83,44,110), P("Jeremie Frimpong","BEK",26,84,58,130),
+            P("Álex Grimaldo","BEK",31,85,42,130), P("Granit Xhaka","OS",34,84,22,140), P("Florian Wirtz","OS",23,89,140,210),
+            P("Victor Boniface","FV",26,83,48,110)
+          ]
+        },
+        {
+          id: "int", league: "SA", name: "Inter Milan", short: "INT", color: "#010e80", budget: 95, rep: 92, manager: "Simone Inzaghi", target: "Şampiyonluk",
+          squad: [
+            P("Yann Sommer","KL",38,84,5,95), P("Alessandro Bastoni","STP",27,87,78,180), P("Federico Dimarco","BEK",29,85,62,150),
+            P("Nicolò Barella","OS",29,88,82,200), P("Hakan Çalhanoğlu","OS",32,86,42,190), P("Lautaro Martínez","FV",29,89,105,260),
+            P("Marcus Thuram","FV",29,86,70,180)
+          ]
+        },
+        {
+          id: "juv", league: "SA", name: "Juventus", short: "JUV", color: "#222222", budget: 90, rep: 89, manager: "Thiago Motta", target: "Şampiyonluk Yarışı",
+          squad: [
+            P("Michele Di Gregorio","KL",29,81,22,80), P("Gleison Bremer","STP",29,85,62,150), P("Andrea Cambiaso","BEK",26,83,45,100),
+            P("Teun Koopmeiners","OS",28,83,52,130), P("Kenan Yıldız","KNT",21,82,58,90), P("Francisco Conceição","KNT",24,81,38,90)
+          ]
+        },
+        {
+          id: "psg", league: "L1", name: "Paris Saint-Germain", short: "PSG", color: "#004170", budget: 195, rep: 94, manager: "Luis Enrique", target: "Şampiyonluk & UCL",
+          squad: [
+            P("Lucas Chevalier","KL",25,83,36,90), P("Matvey Safonov","KL",27,79,14,65), P("Achraf Hakimi","BEK",28,86,70,220),
+            P("Marquinhos","STP",32,86,42,240), P("Willian Pacho","STP",25,82,42,110), P("Nuno Mendes","BEK",24,85,62,150),
+            P("Vitinha","OS",26,86,65,170), P("João Neves","OS",22,84,72,120), P("Warren Zaïre-Emery","OS",20,83,68,120),
+            P("Khvicha Kvaratskhelia","KNT",25,87,88,185), P("Ousmane Dembélé","KNT",29,86,65,240), P("Désiré Doué","KNT",21,82,55,95)
+          ]
+        }
+      ];
+    }
+
+    function generateFixtures(clubs) {
+      const fixtures = {};
+      LEAGUES.forEach(lg => {
+        const list = clubs.filter(c => c.league === lg.id).map(c => c.id);
+        const rounds = [];
+        const arr = [...list];
+        if (arr.length % 2 === 1) arr.push(null);
+        const m = arr.length;
+        for (let r = 0; r < m - 1; r++) {
+          const matches = [];
+          for (let i = 0; i < m / 2; i++) {
+            const h = arr[i], a = arr[m - 1 - i];
+            if (h && a) matches.push({ home: h, away: a, played: false, hs: 0, as: 0, log: [] });
+          }
+          rounds.push(matches);
+          arr.splice(1, 0, arr.pop());
+        }
+        const secondHalf = rounds.map(r => r.map(x => ({ home: x.away, away: x.home, played: false, hs: 0, as: 0, log: [] })));
+        fixtures[lg.id] = [...rounds, ...secondHalf];
+      });
+      return fixtures;
+    }
+
+    function createInitialStandings(clubs) {
+      const st = {};
+      LEAGUES.forEach(lg => {
+        st[lg.id] = clubs.filter(c => c.league === lg.id).map(c => ({
+          id: c.id, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0
+        }));
+      });
+      return st;
+    }
+
+    let saves = [];
+    try { saves = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch {}
+
+    let state = {
+      screen: "setup",
+      tab: "dashboard",
+      activeCareer: null,
+      setup: { managerId: "m1", leagueId: "SL", clubId: "gs" },
+      transferFilter: { q: "", pos: "ALL" },
+      lastMatch: null
+    };
+
+    function persistCareer() {
+      if (!state.activeCareer) return;
+      const idx = saves.findIndex(s => s.id === state.activeCareer.id);
+      if (idx >= 0) saves[idx] = state.activeCareer;
+      else saves.push(state.activeCareer);
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saves)); } catch {}
+    }
+
+    function startNewCareer() {
+      const mgr = MANAGERS.find(m => m.id === state.setup.managerId) || MANAGERS[0];
+      const clubs = createInitialClubs();
+      const club = clubs.find(c => c.id === state.setup.clubId) || clubs[0];
+      club.manager = mgr.name;
+
+      state.activeCareer = {
+        id: "c_" + Date.now(),
+        season: "2026/27",
+        matchday: 0,
+        manager: mgr,
+        clubId: club.id,
+        leagueId: club.league,
+        clubs,
+        fixtures: generateFixtures(clubs),
+        standings: createInitialStandings(clubs),
+        boardConfidence: 78,
+        fanMood: 80,
+        tactics: { formation: mgr.tactic || "4-2-3-1", mentality: "Dengeli", pressing: "Orta" },
+        news: [
+          `📢 ${club.name}, yeni teknik direktör ${mgr.name} ile 2026/27 sezonuna başladı.`,
+          `📊 Kadrolar ${DATA_UPDATED} verilerine göre yüklendi.`
+        ]
+      };
+      state.screen = "game";
+      state.tab = "dashboard";
+      persistCareer();
+      showToast(`${club.name} kariyerin başladı!`);
+      render();
+    }
+
+    function loadCareer(id) {
+      const found = saves.find(s => s.id === id);
+      if (!found) return;
+      state.activeCareer = found;
+      state.screen = "game";
+      state.tab = "dashboard";
+      render();
+    }
+
+    function deleteCareer(id) {
+      saves = saves.filter(s => s.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saves));
+      render();
+    }
+
+    function getMyClub() {
+      return state.activeCareer.clubs.find(c => c.id === state.activeCareer.clubId);
+    }
+
+    function clubAvgOvr(club) {
+      const top11 = [...club.squad].sort((a, b) => b.ovr - a.ovr).slice(0, 11);
+      return Math.round(top11.reduce((s, p) => s + p.ovr, 0) / Math.max(1, top11.length));
+    }
+
+    function simulateMatch(home, away, isUserMatch = false) {
+      const hPow = clubAvgOvr(home) + 2.5 + (Math.random() * 5 - 2.5);
+      const aPow = clubAvgOvr(away) + (Math.random() * 5 - 2.5);
+      const diff = hPow - aPow;
+
+      const hPoss = Math.max(32, Math.min(72, Math.round(50 + diff * 1.8 + (Math.random() * 8 - 4))));
+      const aPoss = 100 - hPoss;
+      const hShots = Math.max(3, Math.round(10 + diff * 0.7 + Math.random() * 6));
+      const aShots = Math.max(2, Math.round(9 - diff * 0.6 + Math.random() * 6));
+      const hGoals = Math.max(0, Math.round((Math.random() * 2.5) + Math.max(0, diff * 0.14) - (diff < -4 ? 0.5 : 0)));
+      const aGoals = Math.max(0, Math.round((Math.random() * 2.1) + Math.max(0, -diff * 0.14) - (diff > 4 ? 0.5 : 0)));
+
+      const log = [];
+      const hScorers = home.squad.filter(p => p.pos !== "KL");
+      const aScorers = away.squad.filter(p => p.pos !== "KL");
+      const pick = arr => arr[Math.floor(Math.random() * arr.length)] || { name: "Oyuncu", goals: 0, assists: 0 };
+
+      for (let i = 0; i < hGoals; i++) {
+        const min = 5 + Math.floor(Math.random() * 84);
+        const s = pick(hScorers); s.goals = (s.goals || 0) + 1;
+        const as = pick(hScorers); if (as !== s) as.assists = (as.assists || 0) + 1;
+        log.push({ min, type: "goal", text: `⚽ GOL! ${home.short} adına ${s.name} ağları sarstı! ${as !== s ? `(Asist: ${as.name})` : ""}` });
+      }
+      for (let i = 0; i < aGoals; i++) {
+        const min = 5 + Math.floor(Math.random() * 84);
+        const s = pick(aScorers); s.goals = (s.goals || 0) + 1;
+        const as = pick(aScorers); if (as !== s) as.assists = (as.assists || 0) + 1;
+        log.push({ min, type: "goal", text: `⚽ GOL! ${away.short} adına ${s.name} skoru değiştirdi! ${as !== s ? `(Asist: ${as.name})` : ""}` });
+      }
+      const yc = 1 + Math.floor(Math.random() * 3);
+      for (let i = 0; i < yc; i++) {
+        const side = Math.random() > 0.5 ? home : away;
+        const pl = pick(side.squad);
+        log.push({ min: 12 + Math.floor(Math.random() * 75), type: "card", text: `🟨 Sarı kart: ${pl.name} (${side.short})` });
+      }
+      if (isUserMatch) {
+        log.push({ min: 58, type: "info", text: `🔄 Teknik heyetten oyuncu değişikliği hamlesi geldi.` });
+      }
+      log.sort((a, b) => a.min - b.min);
+      log.push({ min: 90, type: "info", text: `🏁 Maç sona erdi: ${home.name} ${hGoals} - ${aGoals} ${away.name}` });
+
+      return {
+        homeId: home.id, awayId: away.id,
+        homeName: home.name, awayName: away.name,
+        hs: hGoals, as: aGoals,
+        hPoss, aPoss, hShots, aShots,
+        hOnTarget: Math.max(hGoals, Math.round(hShots * 0.48)),
+        aOnTarget: Math.max(aGoals, Math.round(aShots * 0.46)),
+        log
+      };
+    }
+
+    function updateStandings(leagueId, homeId, awayId, hs, as) {
+      const table = state.activeCareer.standings[leagueId];
+      const h = table.find(t => t.id === homeId);
+      const a = table.find(t => t.id === awayId);
+      if (!h || !a) return;
+      h.p++; a.p++;
+      h.gf += hs; h.ga += as;
+      a.gf += as; a.ga += hs;
+      if (hs > as) { h.w++; h.pts += 3; a.l++; }
+      else if (hs < as) { a.w++; a.pts += 3; h.l++; }
+      else { h.d++; a.d++; h.pts += 1; a.pts += 1; }
+      table.sort((x, y) => y.pts - x.pts || (y.gf - y.ga) - (x.gf - x.ga) || y.gf - x.gf);
+    }
+
+    function playMatchday() {
+      const c = state.activeCareer;
+      const myLgRounds = c.fixtures[c.leagueId];
+      if (c.matchday >= myLgRounds.length) {
+        const yr = parseInt(c.season.split("/")[0], 10) + 1;
+        c.season = `${yr}/${String(yr + 1).slice(-2)}`;
+        c.matchday = 0;
+        c.clubs.forEach(cl => { cl.budget = +(cl.budget + 25).toFixed(1); cl.squad.forEach(p => { p.age++; p.goals = 0; p.assists = 0; }); });
+        c.fixtures = generateFixtures(c.clubs);
+        c.standings = createInitialStandings(c.clubs);
+        c.news.unshift(`🏆 Yeni sezon (${c.season}) başladı!`);
+        persistCareer();
+        render();
+        return;
+      }
+
+      let userMatchResult = null;
+      LEAGUES.forEach(lg => {
+        const rounds = c.fixtures[lg.id];
+        if (!rounds || c.matchday >= rounds.length) return;
+        rounds[c.matchday].forEach(fx => {
+          if (fx.played) return;
+          const home = c.clubs.find(x => x.id === fx.home);
+          const away = c.clubs.find(x => x.id === fx.away);
+          const isUser = fx.home === c.clubId || fx.away === c.clubId;
+          const res = simulateMatch(home, away, isUser);
+          fx.played = true; fx.hs = res.hs; fx.as = res.as; fx.log = res.log;
+          updateStandings(lg.id, fx.home, fx.away, res.hs, res.as);
+          if (isUser) userMatchResult = res;
+        });
+      });
+
+      c.matchday++;
+      if (userMatchResult) {
+        state.lastMatch = userMatchResult;
+        c.news.unshift(`🏁 ${userMatchResult.homeName} ${userMatchResult.hs} - ${userMatchResult.as} ${userMatchResult.awayName}`);
+        state.tab = "match";
+      }
+      persistCareer();
+      render();
+    }
+
+    function attemptTransfer(playerId, sellerId) {
+      const c = state.activeCareer;
+      const myClub = getMyClub();
+      const seller = c.clubs.find(cl => cl.id === sellerId);
+      const player = seller?.squad.find(p => p.id === playerId);
+      if (!player || !seller) return;
+
+      const offerStr = prompt(`${player.name} (${formatMoney(player.value)}) için teklifin (€M):`, String(Math.round(player.value * 1.05)));
+      if (!offerStr) return;
+      const offer = parseFloat(offerStr);
+      if (isNaN(offer) || offer <= 0) return;
+      if (offer > myClub.budget) { showToast("Bütçe yetersiz!"); return; }
+
+      const minAccept = player.value * (player.ovr >= 86 ? 1.08 : 0.92);
+      if (offer < minAccept) {
+        showToast(`${seller.name} reddetti! En az ~${formatMoney(minAccept)} gerekli.`);
+      } else {
+        myClub.budget = +(myClub.budget - offer).toFixed(1);
+        seller.budget = +(seller.budget + offer).toFixed(1);
+        seller.squad = seller.squad.filter(p => p.id !== player.id);
+        myClub.squad.push(player);
+        c.news.unshift(`✅ TRANSFER: ${myClub.name}, ${player.name}'i ${formatMoney(offer)} bedelle transfer etti.`);
+        showToast(`${player.name} transfer edildi!`);
+      }
+      persistCareer();
+      render();
+    }
+
+    function renderSetup() {
+      const clubsInLeague = createInitialClubs().filter(c => c.league === state.setup.leagueId);
+      if (!clubsInLeague.find(c => c.id === state.setup.clubId)) {
+        state.setup.clubId = clubsInLeague[0].id;
+      }
+
+      return `
+        <div class="setup-wrap">
+          <div class="setup-hero">
+            <div>
+              <h1>FOOTBALL DYNASTY 26</h1>
+              <p>2026-27 sezonu güncel kadroları, telefon ve web uyumlu arayüz.</p>
+            </div>
+            <div class="badge green">${DATA_UPDATED}</div>
+          </div>
+
+          ${saves.length ? `
+          <div class="card" style="margin-bottom:14px">
+            <h2>Kayıtlı Kariyerler</h2>
+            <div class="grid-3">
+              ${saves.map(s => {
+                const cl = s.clubs.find(x => x.id === s.clubId);
+                return `
+                  <div class="selectable-card" style="justify-content:space-between">
+                    <div class="flex-row" onclick="window.__fd.loadCareer('${s.id}')">
+                      <div class="club-badge" style="background:${cl?.color || '#333'}">${cl?.short || '?'}</div>
+                      <div>
+                        <div style="font-weight:700">${cl?.name || 'Kulüp'}</div>
+                        <div class="muted">${s.manager?.name} • ${s.season}</div>
+                      </div>
+                    </div>
+                    <button class="danger small" onclick="window.__fd.deleteCareer('${s.id}')">Sil</button>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>` : ""}
+
+          <div class="card" style="margin-bottom:14px">
+            <h2>1. Teknik Direktör Seç</h2>
+            <div class="grid-4" style="max-height:240px;overflow-y:auto">
+              ${MANAGERS.map(m => `
+                <div class="selectable-card ${state.setup.managerId === m.id ? 'selected' : ''}" onclick="window.__fd.setSetup('managerId','${m.id}')">
+                  ${portraitHTML(m.name)}
+                  <div style="min-width:0">
+                    <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${m.name}</div>
+                    <div class="muted">${m.tactic}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h2>2. Lig Seç</h2>
+              <div style="display:flex;flex-direction:column;gap:8px">
+                ${LEAGUES.map(lg => `
+                  <div class="selectable-card ${state.setup.leagueId === lg.id ? 'selected' : ''}" onclick="window.__fd.setSetup('leagueId','${lg.id}')">
+                    <div class="club-badge" style="background:${lg.color};width:36px;height:36px;font-size:12px">${lg.id}</div>
+                    <div><strong>${lg.name}</strong><div class="muted">${lg.country}</div></div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>3. Takım Seç</h2>
+              <div style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto">
+                ${clubsInLeague.map(cl => `
+                  <div class="selectable-card ${state.setup.clubId === cl.id ? 'selected' : ''}" onclick="window.__fd.setSetup('clubId','${cl.id}')">
+                    <div class="club-badge" style="background:${cl.color}">${cl.short}</div>
+                    <div style="flex:1">
+                      <div style="font-weight:700">${cl.name}</div>
+                      <div class="muted">Güç: ${clubAvgOvr(cl)} • Bütçe: ${formatMoney(cl.budget)}</div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+              <div style="margin-top:14px">
+                <button class="primary" style="width:100%;font-size:15px" onclick="window.__fd.startNewCareer()">🚀 Kariyeri Başlat</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      const c = state.activeCareer;
+      const myClub = getMyClub();
+      const table = c.standings[c.leagueId];
+      const rank = table.findIndex(x => x.id === myClub.id) + 1;
+      const rounds = c.fixtures[c.leagueId];
+      const nextFx = rounds[c.matchday]?.find(x => x.home === myClub.id || x.away === myClub.id);
+      const opp = nextFx ? c.clubs.find(x => x.id === (nextFx.home === myClub.id ? nextFx.away : nextFx.home)) : null;
+
+      return `
+        <div class="grid-3" style="margin-bottom:14px">
+          <div class="card">
+            <h3>Teknik Direktör</h3>
+            <div class="flex-row">
+              ${portraitHTML(c.manager.name, "lg")}
+              <div>
+                <div style="font-size:16px;font-weight:800">${c.manager.name}</div>
+                <div class="muted">${c.manager.style}</div>
+                <div style="margin-top:4px"><span class="badge green">${c.tactics.formation}</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Sonraki Maç (Hafta ${c.matchday + 1})</h3>
+            ${opp ? `
+              <div class="flex-row" style="justify-content:space-between;margin:8px 0">
+                <div class="flex-row"><div class="club-badge" style="background:${myClub.color}">${myClub.short}</div><strong>${myClub.short}</strong></div>
+                <span class="badge">VS</span>
+                <div class="flex-row"><strong>${opp.short}</strong><div class="club-badge" style="background:${opp.color}">${opp.short}</div></div>
+              </div>
+              <button class="primary" style="width:100%" onclick="window.__fd.playMatchday()">▶ Maçı Simüle Et</button>
+            ` : `<button class="primary" style="width:100%" onclick="window.__fd.playMatchday()">🏆 Yeni Sezona Geç</button>`}
+          </div>
+
+          <div class="card">
+            <h3>Kulüp Durumu</h3>
+            <div style="margin-bottom:8px">
+              <div class="space-between"><span class="muted">Yönetim Güveni</span><strong>%${c.boardConfidence}</strong></div>
+              <div class="progress-bar"><div style="width:${c.boardConfidence}%"></div></div>
+            </div>
+            <div class="muted">Hedef: <strong>${myClub.target}</strong> • Sıra: <strong>${rank}.</strong></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Haberler</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto">
+              ${c.news.slice(0, 8).map(n => `<div class="event-row" style="border-left-color:var(--accent)">${n}</div>`).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Puan Durumu</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>P</th></tr></thead>
+                <tbody>
+                  ${table.map((row, i) => {
+                    const cl = c.clubs.find(x => x.id === row.id);
+                    return `<tr class="${row.id === myClub.id ? 'highlight' : ''}">
+                      <td>${i + 1}</td><td><strong>${cl.name}</strong></td>
+                      <td>${row.p}</td><td>${row.w}</td><td>${row.d}</td><td>${row.l}</td><td><strong>${row.pts}</strong></td>
+                    </tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSquad() {
+      const myClub = getMyClub();
+      const sorted = [...myClub.squad].sort((a, b) => b.ovr - a.ovr);
+      return `
+        <div class="card">
+          <h2>${myClub.name} (${sorted.length}) — Güç: ${clubAvgOvr(myClub)}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Oyuncu</th><th>Mevki</th><th>Yaş</th><th>Reyting</th><th>Değer</th><th>Gol</th></tr></thead>
+              <tbody>
+                ${sorted.map(p => `
+                  <tr>
+                    <td><div class="flex-row">${portraitHTML(p.name, "sm")}<strong>${p.name}</strong></div></td>
+                    <td><span class="badge">${p.pos}</span></td>
+                    <td>${p.age}</td>
+                    <td><span class="ovr ${p.ovr < 78 ? 'low' : p.ovr < 83 ? 'mid' : ''}">${p.ovr}</span></td>
+                    <td>${formatMoney(p.value)}</td>
+                    <td>${p.goals || 0}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTransfers() {
+      const c = state.activeCareer;
+      const myClub = getMyClub();
+      const f = state.transferFilter;
+      let pool = [];
+      c.clubs.forEach(cl => {
+        if (cl.id === myClub.id) return;
+        cl.squad.forEach(p => pool.push({ ...p, clubId: cl.id, clubName: cl.name }));
+      });
+      pool = pool.filter(p =>
+        (!f.q || p.name.toLowerCase().includes(f.q.toLowerCase()) || p.clubName.toLowerCase().includes(f.q.toLowerCase())) &&
+        (f.pos === "ALL" || p.pos === f.pos)
+      ).sort((a, b) => b.ovr - a.ovr).slice(0, 50);
+
+      return `
+        <div class="card">
+          <div class="space-between" style="margin-bottom:10px">
+            <h2>Transfer Merkezi</h2>
+            <span class="badge green">Bütçe: ${formatMoney(myClub.budget)}</span>
+          </div>
+          <div class="filters">
+            <input placeholder="Oyuncu veya kulüp ara..." value="${f.q}" oninput="window.__fd.setTF('q', this.value)" />
+            <select onchange="window.__fd.setTF('pos', this.value)">
+              <option value="ALL" ${f.pos==='ALL'?'selected':''}>Tüm Mevkiler</option>
+              <option value="KL" ${f.pos==='KL'?'selected':''}>KL</option>
+              <option value="STP" ${f.pos==='STP'?'selected':''}>STP</option>
+              <option value="BEK" ${f.pos==='BEK'?'selected':''}>BEK</option>
+              <option value="OS" ${f.pos==='OS'?'selected':''}>OS</option>
+              <option value="KNT" ${f.pos==='KNT'?'selected':''}>KNT</option>
+              <option value="FV" ${f.pos==='FV'?'selected':''}>FV</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Oyuncu</th><th>Kulüp</th><th>Mevki</th><th>Güç</th><th>Değer</th><th></th></tr></thead>
+              <tbody>
+                ${pool.map(p => `
+                  <tr>
+                    <td><div class="flex-row">${portraitHTML(p.name, "sm")}<strong>${p.name}</strong></div></td>
+                    <td class="muted">${p.clubName}</td>
+                    <td><span class="badge">${p.pos}</span></td>
+                    <td><span class="ovr ${p.ovr < 78 ? 'low' : p.ovr < 83 ? 'mid' : ''}">${p.ovr}</span></td>
+                    <td>${formatMoney(p.value)}</td>
+                    <td><button class="primary small" onclick="window.__fd.attemptTransfer('${p.id}','${p.clubId}')">Teklif</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStandings() {
+      const c = state.activeCareer;
+      const lg = LEAGUES.find(l => l.id === c.leagueId);
+      const table = c.standings[c.leagueId];
+      return `
+        <div class="card">
+          <h2>${lg.name}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Takım</th><th>O</th><th>G</th><th>B</th><th>M</th><th>AG</th><th>YG</th><th>AV</th><th>P</th></tr></thead>
+              <tbody>
+                ${table.map((row, i) => {
+                  const cl = c.clubs.find(x => x.id === row.id);
+                  return `<tr class="${row.id === c.clubId ? 'highlight' : ''}">
+                    <td>${i + 1}</td><td><strong>${cl.name}</strong></td>
+                    <td>${row.p}</td><td>${row.w}</td><td>${row.d}</td><td>${row.l}</td>
+                    <td>${row.gf}</td><td>${row.ga}</td><td>${row.gf - row.ga}</td><td><strong>${row.pts}</strong></td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMatch() {
+      const m = state.lastMatch;
+      if (!m) return `<div class="card"><p class="muted">Henüz bir maç simüle edilmedi.</p></div>`;
+      return `
+        <div class="card">
+          <div class="match-scorebox">
+            <div><strong>${m.homeName}</strong></div>
+            <div class="score">${m.hs} - ${m.as}</div>
+            <div><strong>${m.awayName}</strong></div>
+          </div>
+          <div class="commentary">
+            ${m.log.map(e => `<div class="event-row ${e.type}"><span class="event-min">${e.min}'</span><span>${e.text}</span></div>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGame() {
+      const c = state.activeCareer;
+      const myClub = getMyClub();
+      const nav = [
+        ["dashboard", "🏠", "Ana"],
+        ["squad", "👥", "Kadro"],
+        ["transfers", "💼", "Transfer"],
+        ["standings", "📊", "Lig"],
+        ["match", "⚽", "Maç"]
+      ];
+
+      let content = "";
+      if (state.tab === "dashboard") content = renderDashboard();
+      else if (state.tab === "squad") content = renderSquad();
+      else if (state.tab === "transfers") content = renderTransfers();
+      else if (state.tab === "standings") content = renderStandings();
+      else if (state.tab === "match") content = renderMatch();
+
+      return `
+        <div class="app-shell">
+          <aside class="sidebar">
+            <div class="brand">
+              <h1>FOOTBALL DYNASTY 26</h1>
+              <span>${c.season} • Hafta ${c.matchday + 1}</span>
+            </div>
+            ${nav.map(([id, ico, label]) => `
+              <button class="nav-btn ${state.tab === id ? 'active' : ''}" onclick="window.__fd.setTab('${id}')">${ico} ${label}</button>
+            `).join("")}
+            <div class="sidebar-footer">
+              <button class="primary" onclick="window.__fd.playMatchday()">▶ Sonraki Maç</button>
+              <button onclick="window.__fd.goSetup()">↩ Kariyer Seçimi</button>
+            </div>
+          </aside>
+
+          <main class="main">
+            <div class="topbar">
+              <div class="club-header">
+                <div class="club-badge" style="background:${myClub.color}">${myClub.short}</div>
+                <div>
+                  <div style="font-size:15px;font-weight:800">${myClub.name}</div>
+                  <div class="muted">${c.manager.name} • H${c.matchday + 1}</div>
+                </div>
+              </div>
+              <div class="topbar-metrics">
+                <div class="metric"><small>Bütçe</small><strong>${formatMoney(myClub.budget)}</strong></div>
+                <div class="metric"><small>Güç</small><strong>${clubAvgOvr(myClub)}</strong></div>
+                <button class="primary small" onclick="window.__fd.playMatchday()">▶ Maç</button>
+                <button class="small" onclick="window.__fd.goSetup()">Menü</button>
+              </div>
+            </div>
+            ${content}
+          </main>
+
+          <nav class="bottom-nav">
+            ${nav.map(([id, ico, label]) => `
+              <button class="${state.tab === id ? 'active' : ''}" onclick="window.__fd.setTab('${id}')">
+                <span class="ico">${ico}</span>
+                <span>${label}</span>
+              </button>
+            `).join("")}
+          </nav>
+        </div>
+      `;
+    }
+
+    function render() {
+      document.getElementById("app").innerHTML = state.screen === "setup" ? renderSetup() : renderGame();
+    }
+
+    window.__fd = {
+      setSetup(k, v) { state.setup[k] = v; render(); },
+      startNewCareer,
+      loadCareer,
+      deleteCareer,
+      goSetup() { state.screen = "setup"; render(); },
+      setTab(t) { state.tab = t; render(); },
+      playMatchday,
+      setTF(k, v) { state.transferFilter[k] = v; render(); },
+      attemptTransfer
+    };
+
+    render();
+  })();
+  </script>
+</body>
+</html>
